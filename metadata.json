@@ -1,0 +1,6 @@
+{
+  "name": "ControlRest",
+  "description": "Aplicación web para la gestión ágil de pedidos, menú, gastos y dashboard de ventas en restaurantes con ControlRest.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,28 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Custom scrollbar-none to make horizontal filters flow cleanly on mobile */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Add custom animations or style resets */
+body {
+  background-color: #f8fafc;
+  overscroll-behavior-y: contain; /* Prevents pull-to-refresh on mobile browsers */
+}
+
+/* Safe areas for iPhone notch layout optimization */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
