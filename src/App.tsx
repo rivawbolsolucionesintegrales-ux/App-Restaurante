@@ -14,10 +14,19 @@ import MenuView from './components/MenuView';
 import GastosView from './components/GastosView';
 import DashboardView from './components/DashboardView';
 
+// PWA custom components and hook
+import { usePWA } from './hooks/usePWA';
+import SplashScreen from './components/SplashScreen';
+import InstallPrompt from './components/InstallPrompt';
+
 type MainTab = 'pedidos' | 'menu' | 'gastos' | 'dashboard';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<MainTab>('pedidos');
+
+  // PWA states and Splash control
+  const { canInstall, isInstalled, isIOS, triggerInstall } = usePWA();
+  const [showSplash, setShowSplash] = useState(true);
 
   // Active cashier/user state
   const [cajeroNombre, setCajeroNombre] = useState<string>(() => {
@@ -91,6 +100,11 @@ export default function App() {
     reloadData();
   };
 
+  // Render Splash Screen initially
+  if (showSplash) {
+    return <SplashScreen onComplete={() => setShowSplash(false)} />;
+  }
+
   // 1. If not logged in, show the beautiful Cashier Setup Form module
   if (!cajeroNombre) {
     return (
@@ -107,12 +121,12 @@ export default function App() {
           {/* Subtle branding accent line */}
           <div className="absolute top-0 inset-x-0 h-1.5 bg-linear-to-r from-orange-500 to-amber-500" />
           
-          <div className="flex flex-col items-center text-center mb-8">
-            <div className="bg-orange-600 text-white p-3.5 rounded-2xl shadow-md mb-3 flex items-center justify-center">
-              <Store className="w-8 h-8" />
+          <div className="flex flex-col items-center text-center mb-6">
+            <div className="w-20 h-20 rounded-full border-2 border-slate-100 p-0.5 bg-white shadow-md mb-3 flex items-center justify-center overflow-hidden">
+              <img src="/icon-192.png" alt="El Chaquito Logo" className="w-full h-full object-cover rounded-full" referrerPolicy="no-referrer" />
             </div>
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight">ControlRest</h1>
-            <p className="text-xs text-slate-500 font-semibold mt-1">Registro de Cajero e Inicio de Turno</p>
+            <h1 className="text-2xl font-black text-slate-900 tracking-tight uppercase">EL CHAQUITO</h1>
+            <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mt-0.5">Gestión de Turno y Comandas</p>
           </div>
 
           <form onSubmit={handleLoginSubmit} className="space-y-6">
@@ -178,9 +192,36 @@ export default function App() {
               <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
             </button>
           </form>
+
+          {/* Inline PWA Quick Installation Prompt on First Entry */}
+          {canInstall && (
+            <div className="mt-5 pt-5 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={triggerInstall}
+                className="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black py-3.5 rounded-2xl text-xs shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
+              >
+                📲 INSTALAR APLICACIÓN
+              </button>
+              <p className="text-[10px] text-slate-400 text-center font-bold mt-2 uppercase tracking-widest">
+                Acceso rápido desde tu pantalla de inicio
+              </p>
+            </div>
+          )}
+
+          {isIOS && !isInstalled && (
+            <div className="mt-5 pt-4 border-t border-slate-100 bg-orange-50/40 p-3.5 rounded-2xl border border-orange-100/50">
+              <p className="text-[11px] text-orange-950 font-black mb-1 flex items-center gap-1 justify-center">
+                <span>💡 Tip para iPhone/iPad (iOS):</span>
+              </p>
+              <p className="text-[10px] text-slate-500 text-center font-medium leading-relaxed">
+                Abre esta app en <span className="font-bold text-slate-800">Safari</span>, pulsa el botón de <span className="font-bold text-slate-800">Compartir</span> (↑) y selecciona <span className="font-bold text-slate-800">"Añadir a pantalla de inicio"</span> (+).
+              </p>
+            </div>
+          )}
         </motion.div>
         
-        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-8">ControlRest • v1.1.0</p>
+        <p className="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest mt-8">El Chaquito PWA • v1.1.0</p>
       </div>
     );
   }
@@ -191,18 +232,27 @@ export default function App() {
       
       {/* Top Application Bar */}
       <header className="bg-white border-b border-slate-150 px-4 py-2 sm:py-3 flex-none flex flex-col sm:flex-row items-center justify-between gap-2 shadow-xs">
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <div className="bg-orange-600 text-white p-2 rounded-xl shadow-sm">
-            <Store className="w-5 h-5" />
+        <div className="flex items-center gap-2.5 self-start sm:self-auto">
+          <div className="w-9 h-9 rounded-full border border-slate-150 p-0.5 bg-white shadow-xs flex items-center justify-center overflow-hidden flex-shrink-0">
+            <img src="/favicon.png" alt="El Chaquito Logo" className="w-full h-full object-cover rounded-full" referrerPolicy="no-referrer" />
           </div>
           <div>
-            <h1 className="font-extrabold text-slate-900 text-base leading-none tracking-tight">ControlRest</h1>
-            <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Sistema de Gestión</span>
+            <h1 className="font-black text-slate-900 text-base leading-none tracking-tight uppercase">EL CHAQUITO</h1>
+            <span className="text-[9px] text-orange-600 font-black uppercase tracking-widest block mt-0.5">Gestión de Restaurante</span>
           </div>
         </div>
         
         {/* User Registry & Shift Toggle */}
-        <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
+          {canInstall && (
+            <button
+              onClick={triggerInstall}
+              className="px-3 py-1.5 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-[11px] rounded-xl transition-all shadow-xs flex items-center gap-1 cursor-pointer active:scale-95"
+            >
+              📲 INSTALAR APP
+            </button>
+          )}
+
           <div className="flex items-center gap-2 bg-slate-100 pl-3 pr-2 py-1 rounded-xl border border-slate-200">
             <div className="flex items-center gap-1.5">
               <User className="w-3.5 h-3.5 text-slate-500" />
@@ -379,6 +429,9 @@ export default function App() {
         </button>
 
       </nav>
+
+      {/* PWA Floating Install Prompt */}
+      <InstallPrompt />
     </div>
   );
 }
