@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   ShoppingBag, Utensils, PiggyBank, BarChart3, 
-  Sparkles, Coffee, Store, User, LogOut, Sun, Moon, ChevronRight
+  Sparkles, Coffee, Store, User, LogOut, Sun, Moon, ChevronRight, X
 } from 'lucide-react';
 
 import { dbService } from './services/db';
@@ -27,6 +27,7 @@ export default function App() {
   // PWA states and Splash control
   const { canInstall, isInstalled, isIOS, triggerInstall } = usePWA();
   const [showSplash, setShowSplash] = useState(true);
+  const [showManualInstallModal, setShowManualInstallModal] = useState(false);
 
   // Active cashier/user state
   const [cajeroNombre, setCajeroNombre] = useState<string>(() => {
@@ -194,16 +195,22 @@ export default function App() {
           </form>
 
           {/* Inline PWA Quick Installation Prompt on First Entry */}
-          {canInstall && (
+          {!isInstalled && (
             <div className="mt-5 pt-5 border-t border-slate-100">
               <button
                 type="button"
-                onClick={triggerInstall}
+                onClick={() => {
+                  if (canInstall) {
+                    triggerInstall();
+                  } else {
+                    setShowManualInstallModal(true);
+                  }
+                }}
                 className="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black py-3.5 rounded-2xl text-xs shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
               >
                 📲 INSTALAR APLICACIÓN
               </button>
-              <p className="text-[10px] text-slate-400 text-center font-bold mt-2 uppercase tracking-widest">
+              <p className="text-[10px] text-slate-400 text-center font-bold mt-2 uppercase tracking-widest animate-pulse">
                 Acceso rápido desde tu pantalla de inicio
               </p>
             </div>
@@ -244,9 +251,15 @@ export default function App() {
         
         {/* User Registry & Shift Toggle */}
         <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
-          {canInstall && (
+          {!isInstalled && (
             <button
-              onClick={triggerInstall}
+              onClick={() => {
+                if (canInstall) {
+                  triggerInstall();
+                } else {
+                  setShowManualInstallModal(true);
+                }
+              }}
               className="px-3 py-1.5 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-[11px] rounded-xl transition-all shadow-xs flex items-center gap-1 cursor-pointer active:scale-95"
             >
               📲 INSTALAR APP
@@ -432,6 +445,71 @@ export default function App() {
 
       {/* PWA Floating Install Prompt */}
       <InstallPrompt />
+
+      {/* Custom Manual PWA Installation Guide Modal */}
+      {showManualInstallModal && (
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="relative w-full max-w-sm bg-slate-900 text-white border border-slate-800 rounded-3xl p-6 shadow-2xl overflow-hidden">
+            {/* Ambient orange glow gradient at the top */}
+            <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500" />
+            
+            <button
+              onClick={() => setShowManualInstallModal(false)}
+              className="absolute top-4 right-4 p-1 text-slate-400 hover:text-white rounded-xl hover:bg-white/10 transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-3 mb-5">
+              <div className="w-10 h-10 rounded-xl border border-white/10 p-0.5 bg-slate-950 flex-shrink-0 flex items-center justify-center overflow-hidden">
+                <img src="/favicon.png" alt="El Chaquito Logo" className="w-full h-full object-cover rounded-lg" referrerPolicy="no-referrer" />
+              </div>
+              <div>
+                <h3 className="font-extrabold text-white text-base">Instalar El Chaquito</h3>
+                <p className="text-[10px] text-orange-400 font-extrabold uppercase tracking-wider">Aplicación Web Progresiva</p>
+              </div>
+            </div>
+
+            <div className="space-y-4 text-xs font-semibold">
+              {isIOS ? (
+                /* iOS (iPhone/iPad) Safari Guide */
+                <div className="space-y-3.5">
+                  <p className="text-slate-300 leading-relaxed text-[11px]">
+                    Sigue estos pasos para instalar en tu <span className="font-bold text-white">iPhone</span> o <span className="font-bold text-white">iPad</span>:
+                  </p>
+                  <ol className="space-y-3 list-decimal list-inside text-slate-200 pl-1 text-[11px] leading-relaxed">
+                    <li>Abre esta página en el navegador <span className="font-bold text-white">Safari</span>.</li>
+                    <li>Toca el botón <span className="font-bold text-orange-400">Compartir</span> (icono <span className="inline-flex bg-white/10 px-1.5 py-0.5 rounded text-[10px]">↑</span> en la barra inferior).</li>
+                    <li>Desliza y selecciona <span className="font-bold text-orange-400">"Añadir a pantalla de inicio"</span> (icono <span className="inline-flex bg-white/10 px-1.5 py-0.5 rounded text-[10px] font-bold">+</span>).</li>
+                    <li>Toca <span className="font-bold text-emerald-400">"Añadir"</span> arriba a la derecha.</li>
+                  </ol>
+                </div>
+              ) : (
+                /* Android (Chrome, Edge, Samsung Internet, Firefox) Guide */
+                <div className="space-y-3.5">
+                  <p className="text-slate-300 leading-relaxed text-[11px]">
+                    Sigue estos sencillos pasos para agregarlo a tu celular <span className="font-bold text-white">Android</span>:
+                  </p>
+                  <ol className="space-y-3 list-decimal list-inside text-slate-200 pl-1 text-[11px] leading-relaxed">
+                    <li>Toca el botón de <span className="font-bold text-orange-400">Menú (3 puntos ⋮)</span> en la esquina superior derecha de tu navegador Chrome o Firefox.</li>
+                    <li>Selecciona la opción <span className="font-bold text-orange-400">"Instalar aplicación"</span> o <span className="font-bold text-orange-400">"Añadir a pantalla principal"</span>.</li>
+                    <li>Confirma la instalación. ¡Listo! Ya aparecerá en tu cajón de aplicaciones móviles.</li>
+                  </ol>
+                </div>
+              )}
+
+              <div className="pt-4 border-t border-white/5 flex flex-col gap-2">
+                <button
+                  onClick={() => setShowManualInstallModal(false)}
+                  className="w-full py-2.5 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-xs rounded-xl shadow-md transition-all active:scale-98 cursor-pointer"
+                >
+                  Entendido
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
