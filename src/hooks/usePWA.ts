@@ -26,6 +26,12 @@ export function usePWA(): UsePWAReturn {
 
     checkIsInstalled();
 
+    // Check if there is an early-captured deferred prompt in index.html
+    if ((window as any).deferredPrompt) {
+      console.log("[PWA Hook] Found early-captured beforeinstallprompt.");
+      setInstallPrompt((window as any).deferredPrompt);
+    }
+
     // 2. Detect if the user is using an iOS device
     const userAgent = window.navigator.userAgent.toLowerCase();
     const ios = /iphone|ipad|ipod/.test(userAgent);
@@ -49,16 +55,27 @@ export function usePWA(): UsePWAReturn {
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       console.log("[PWA] Captured beforeinstallprompt event.");
+      (window as any).deferredPrompt = e;
       setInstallPrompt(e);
     };
 
+    // Custom event dispatched from index.html if captured early
+    const handleDeferredPromptAvailable = () => {
+      if ((window as any).deferredPrompt) {
+        console.log("[PWA] PWA prompt is now available from early capture.");
+        setInstallPrompt((window as any).deferredPrompt);
+      }
+    };
+
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    window.addEventListener("deferredpromptavailable", handleDeferredPromptAvailable);
 
     // 5. Listen for successful installation event
     const handleAppInstalled = () => {
       console.log("[PWA] App installed successfully by the user.");
       setIsInstalled(true);
       setInstallPrompt(null);
+      (window as any).deferredPrompt = null;
     };
 
     window.addEventListener("appinstalled", handleAppInstalled);
@@ -70,28 +87,31 @@ export function usePWA(): UsePWAReturn {
         (mediaQuery as any).removeListener(handleModeChange);
       }
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+      window.removeEventListener("deferredpromptavailable", handleDeferredPromptAvailable);
       window.removeEventListener("appinstalled", handleAppInstalled);
     };
   }, []);
 
   // Trigger the native install prompt dialogue
   const triggerInstall = async (): Promise<boolean> => {
-    if (!installPrompt) {
+    const activePrompt = installPrompt || (window as any).deferredPrompt;
+    if (!activePrompt) {
       console.warn("[PWA] triggerInstall called, but no beforeinstallprompt event was available.");
       return false;
     }
     
     try {
       // Show the install prompt
-      installPrompt.prompt();
+      activePrompt.prompt();
       
       // Wait for the user to make a choice
-      const { outcome } = await installPrompt.userChoice;
+      const { outcome } = await activePrompt.userChoice;
       console.log(`[PWA] User response to installation: ${outcome}`);
       
       if (outcome === "accepted") {
         setIsInstalled(true);
         setInstallPrompt(null);
+        (window as any).deferredPrompt = null;
         return true;
       }
     } catch (err) {

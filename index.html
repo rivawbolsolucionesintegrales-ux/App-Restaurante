@@ -9,6 +9,17 @@
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#ea580c" />
     
+    <!-- PWA Helper Script to Capture Install Prompt Early -->
+    <script>
+      window.deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        window.deferredPrompt = e;
+        console.log('[PWA Early Capture] Captured beforeinstallprompt event.');
+        window.dispatchEvent(new CustomEvent('deferredpromptavailable'));
+      });
+    </script>
+    
     <!-- iOS / Safari Web App Support -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
